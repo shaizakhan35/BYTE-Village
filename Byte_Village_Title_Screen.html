@@ -1,0 +1,20 @@
+<script>
+// The Play button on the title screen
+const play = document.getElementById('play');
+
+play.addEventListener('click', () => {
+  // restart the little "pop" animation every time it's clicked
+  play.classList.remove('pop');
+  void play.offsetWidth;   // forces the browser to notice the class was removed
+  play.classList.add('pop');
+
+  // let other code know the game is starting
+  window.dispatchEvent(new CustomEvent('bytevillage:play'));
+
+  // if the player turned off animations, go straight away; otherwise wait for the pop to finish
+  const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    window.location.href = 'village.html';
+  }, noMotion ? 0 : 480);
+});
+</script>
