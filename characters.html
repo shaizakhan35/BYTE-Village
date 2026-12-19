@@ -13,6 +13,12 @@
     <h1 class="visually-hidden">Choose your character</h1>
     <!-- invisible buttons go on top of each drawn card -->
     <div id="characters"></div>
+        <!-- name box and Start button, under the cards -->
+    <form id="start-form" class="start-panel">
+      <label for="player-name">What's your name?</label>
+      <input id="player-name" type="text" maxlength="20" autocomplete="off" placeholder="Your nickname">
+      <button id="start" type="submit" disabled>Start</button>
+    </form>
   </main>
 
   <script src="characters.js"></script>
