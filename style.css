@@ -1,4 +1,5 @@
-/* The whole page: soft cream background, friendly rounded font */
+/* ---------- every page ---------- */
+
 body {
   margin: 0;
   padding: 24px;
@@ -8,29 +9,80 @@ body {
   text-align: center;
 }
 
-/* The big title */
 h1 {
-  font-size: 48px;
-  margin: 8px 0 4px;
   color: #c2185b;
-  letter-spacing: 1px;
+  font-size: 40px;
+  margin: 8px 0 20px;
 }
 
-/* The line under the title */
-p {
-  font-size: 18px;
-  margin: 0 0 24px;
+/* hides something on screen but screen readers still read it */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-/* The village map: a big green rounded rectangle */
+/* ---------- village map ---------- */
+
+/* background picture (green if it's missing) */
 #map {
   position: relative;
-  width: 900px;
+  width: 1000px;
   max-width: 100%;
-  height: 520px;
+  aspect-ratio: 16 / 9;
   margin: 0 auto;
-  background: #b9e4a7;
-  border: 6px solid #8cc97a;
+  background: #b9e4a7 url("images/village-map.png") center / cover no-repeat;
   border-radius: 32px;
-  box-shadow: 0 10px 0 #7ab567;
+  overflow: hidden;
+}
+
+/* ---------- character select ---------- */
+
+/* the whole page: the picture covers the window, nothing scrolls */
+.characters-page {
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* holds the picture and the buttons on top of it.
+   Always big enough to cover the whole window (like background "cover"),
+   and centered, so a little of the top/bottom or sides gets cut off. */
+.select-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, calc(100vh * 1672 / 941));
+}
+
+.scene-bg {
+  display: block;
+  width: 100%;
+}
+
+/* an invisible button sitting on top of one drawn card */
+.character-card {
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  border: 4px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* soft pink glow when you hover */
+.character-card:hover {
+  border-color: rgba(194, 24, 91, 0.5);
+  box-shadow: 0 0 18px rgba(194, 24, 91, 0.35);
+}
+
+/* clear ring for keyboard users */
+.character-card:focus-visible {
+  outline: 4px solid #7c3aed;
+  outline-offset: 3px;
 }

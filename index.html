@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byte Village</title>
+  <style>
+    /* full screen, no scrollbars */
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #f4c7c2;
+    }
+
+    /* background picture fills the whole window */
+    .screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: url("images/title-bg.webp") center / cover no-repeat;
+    }
+
+    /* logo near the top, centered */
+    .logo {
+      position: absolute;
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(35vw, 62vh);
+    }
+
+    /* the round Play button, a bit below the middle */
+    .play {
+      position: absolute;
+      top: 63%;
+      left: 50%;
+      width: min(16vw, 28vh);
+      transform: translate(-50%, -50%);
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+      animation: bob 3s ease-in-out infinite;
+    }
+
+    .play img {
+      width: 100%;
+      display: block;
+    }
+
+    .play:hover {
+      filter: brightness(1.08);
+    }
+
+    /* clear ring for keyboard users */
+    .play:focus-visible {
+      outline: 3px solid #fff4dd;
+      outline-offset: 5px;
+    }
+
+    /* gentle up-and-down bounce */
+    @keyframes bob {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -12px; }
+    }
+
+    /* the quick squish when clicked */
+    .play.pop {
+      animation: pop 0.46s ease-out;
+    }
+
+    @keyframes pop {
+      35% { scale: 0.86; }
+      65% { scale: 1.12; }
+    }
+
+    /* no bouncing for people who turned animations off */
+    @media (prefers-reduced-motion: reduce) {
+      .play, .play.pop { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen" aria-label="Byte Village title screen">
+    <img class="logo" src="images/logo.webp" alt="Byte Village">
+    <button class="play" id="play" type="button" aria-label="Play">
+      <img src="images/play-button.webp" alt="">
+    </button>
+  </main>
+
+  <script>
+    // The Play button on the title screen
+    const play = document.getElementById("play");
+
+    play.addEventListener("click", () => {
+      // restart the little pop animation every time it's clicked
+      play.classList.remove("pop");
+      void play.offsetWidth;   // makes the browser notice the class was removed
+      play.classList.add("pop");
+
+      // if animations are turned off, go straight away; otherwise wait for the pop
+      const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        window.location.href = "characters.html";
+      }, noMotion ? 0 : 480);
+    });
+  </script>
+</body>
+</html>start index.html
