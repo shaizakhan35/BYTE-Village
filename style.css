@@ -282,3 +282,57 @@ h1 {
   width: auto;
   display: block;
 }
+
+/* a line of example code inside the speech bubble */
+.code-example {
+  margin: 10px 0 0;
+  padding: 10px 16px;
+  background: #2d2438;
+  color: #ffe9a8;
+  border-radius: 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: clamp(16px, 1.5vw, 24px);
+}
+
+/* the next place to play: a soft golden glow that pulses */
+.place.next-up {
+  border-radius: 50%;
+  animation: glow 1.6s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px 4px rgba(255, 214, 102, 0.5); }
+  50%      { box-shadow: 0 0 26px 12px rgba(255, 214, 102, 0.9); }
+}
+
+/* a little "Play here!" sign bouncing above it */
+.place.next-up::after {
+  content: "Play here!";
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  white-space: nowrap;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  font-weight: bold;
+  font-size: clamp(14px, 1.4vw, 22px);
+  color: #ffffff;
+  background: #c2185b;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  animation: bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { margin-top: 0; }
+  50%      { margin-top: -10px; }
+}
+
+/* no moving for people who turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .place.next-up,
+  .place.next-up::after {
+    animation: none;
+  }
+}

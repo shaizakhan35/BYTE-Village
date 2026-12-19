@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byte Village</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="story-page">
+  <main class="story-scene">
+    <h1 id="place-name" class="visually-hidden">Level</h1>
+
+    <!-- the speech bubble: aria-live makes screen readers read each new line -->
+    <section class="speech" aria-live="polite">
+      <p id="speaker" class="speaker"></p>
+      <p id="line" class="line"></p>
+      <pre id="example" class="code-example" hidden></pre>
+      <div class="speech-buttons">
+        <button id="back" type="button" class="soft-button">Back to map</button>
+        <button id="next" type="button" class="main-button">Next</button>
+      </div>
+    </section>
+
+    <!-- the shopkeeper and you -->
+    <div class="cast">
+      <img id="keeper" class="person" src="" alt="">
+      <img id="player" class="person" src="" alt="You">
+    </div>
+  </main>
+  <script src="story.js"></script>
+  <script src="level.js"></script>
+</body>
+</html>

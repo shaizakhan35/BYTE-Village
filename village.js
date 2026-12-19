@@ -29,10 +29,17 @@ places.forEach((place, index) => {
 
   if (isOpen) {
     button.setAttribute("aria-label", place.name);
-    button.addEventListener("click", () => {
-      window.location.href = place.page;
+        button.addEventListener("click", () => {
+      localStorage.setItem("currentLevel", index);   // tells the level page which place you clicked
+      window.location.href = "level.html";
     });
-  } else {
+
+    // the next place to play gets a glow and a bouncing "Play here!" sign
+    if (index === levelsDone) {
+      button.classList.add("next-up");
+      button.setAttribute("aria-label", place.name + ", play here next");
+    }
+   } else {
     // still focusable, so screen reader users hear that it exists but is locked
     button.classList.add("locked");
     button.setAttribute("aria-label", place.name + ", locked");
