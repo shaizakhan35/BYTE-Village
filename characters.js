@@ -79,6 +79,6 @@ localStorage.removeItem("chosenCharacter");
 startForm.addEventListener("submit", (event) => {
   event.preventDefault();   // stop the form from reloading the page
   localStorage.setItem("playerName", nameBox.value.trim());
-  window.location.href = "village.html";   // later: the teacher's intro page
+    window.location.href = "intro.html";   // Ms. Katherine's welcome, then the map
 });
 

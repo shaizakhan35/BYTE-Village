@@ -195,3 +195,90 @@ h1 {
   border-color: transparent;
   box-shadow: none;
 }
+
+/* ---------- story pages (intro and levels) ---------- */
+
+/* soft sky fading into grass: made with CSS, so nothing can get cropped */
+.story-page {
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(#fde4ec 0%, #fff4e6 55%, #cfe8a9 55%, #a5cf4f 100%);
+}
+
+.story-scene {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3vh 2vw 0;
+  box-sizing: border-box;
+}
+
+/* the white speech bubble at the top */
+.speech {
+  position: relative;
+  width: min(760px, 90vw);
+  padding: 18px 28px 20px;
+  background: #ffffff;
+  border: 4px solid #f3d9e4;
+  border-radius: 28px;
+  box-shadow: 0 8px 20px rgba(194, 24, 91, 0.12);
+  text-align: left;
+}
+
+.speaker {
+  margin: 0 0 6px;
+  font-weight: bold;
+  color: #c2185b;
+}
+
+.line {
+  margin: 0;
+  font-size: clamp(18px, 1.8vw, 28px);
+  line-height: 1.4;
+}
+
+.speech-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.main-button,
+.soft-button {
+  font: inherit;
+  font-weight: bold;
+  padding: 8px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.main-button {
+  border: none;
+  background: #c2185b;
+  color: #ffffff;
+}
+
+.soft-button {
+  border: 2px solid #e8c6d6;
+  background: #ffffff;
+  color: #8a5a6e;
+}
+
+/* the characters stand side by side at the bottom */
+.cast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10vw;
+}
+
+/* height follows the window, so every character is always shown whole */
+.person {
+  height: 58vh;
+  width: auto;
+  display: block;
+}
