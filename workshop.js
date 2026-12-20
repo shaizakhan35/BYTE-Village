@@ -214,12 +214,15 @@ function finishStep() {
     localStorage.setItem("levelsDone", Math.max(levelsDone, levelNumber + 1));
     localStorage.removeItem(stepKey);
     nextStepButton.textContent = "Back to the village";
+    showOpportunity();
   } else {
     nextStepButton.textContent = "Next step";
   }
 
   nextStepButton.hidden = false;
-  nextStepButton.focus();
+  if (!isLastStep || !level.opportunity) {
+    nextStepButton.focus();
+  }
 }
 
 nextStepButton.addEventListener("click", () => {
@@ -231,6 +234,38 @@ nextStepButton.addEventListener("click", () => {
   } else {
     window.location.href = "village.html";
   }
+});
+
+// ---------- the badge and a real opportunity, shown at the end ----------
+
+// shows the badge you earned and a real program you could join, if this level has one in story.js
+function showOpportunity() {
+  const opportunity = level.opportunity;
+  if (!opportunity) {
+    return;
+  }
+
+  const card = document.querySelector(".opportunity");
+
+  // the badge for finishing this level
+  card.querySelector(".badge-pic").src = level.badge.image;
+  card.querySelector(".badge-name").textContent = level.badge.name;
+
+  card.querySelector(".opp-kind").textContent = opportunity.kind;
+  card.querySelector(".opp-name").textContent = opportunity.name;
+  card.querySelector(".opp-text").textContent = opportunity.text;
+
+  const link = card.querySelector(".opp-link");
+  link.href = opportunity.link;
+  link.textContent = "Visit " + opportunity.name;
+  link.setAttribute("aria-label", "Visit " + opportunity.name + " (opens in a new tab)");
+
+  card.hidden = false;
+  link.focus();
+}
+
+document.querySelector(".opp-close").addEventListener("click", () => {
+  window.location.href = "village.html";
 });
 
 // Turns Python's error message into a short, kind hint, plus the line the mistake is on

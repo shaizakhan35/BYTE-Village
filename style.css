@@ -587,7 +587,7 @@ h1 {
 
 .on-sign .output {
   margin: 0;
-  overflow: auto;
+  overflow: visible;
   white-space: pre-wrap;
   font-family: "Fredoka", sans-serif;
   font-weight: 600;
@@ -671,6 +671,126 @@ h1 {
 .on-button:focus-visible {
   outline: 4px solid #7c3aed;
   outline-offset: 4px;
+}
+
+/* ----- the end card: your badge and a real opportunity, over the chalkboard ----- */
+
+.opportunity {
+  position: absolute;
+  left: 42.5%;
+  top: 9%;
+  width: 42%;
+  box-sizing: border-box;
+  padding: 1.2em 1.6em 1.4em;
+  background: #fffaf3;
+  border: 0.2em solid #f4c3d2;
+  border-radius: 1.2em;
+  box-shadow: 0 0.4em 1.2em rgba(110, 69, 35, 0.25);
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  color: #4b3527;
+  text-align: left;
+}
+
+/* the badge row at the top of the card */
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.8em;
+  padding-bottom: 0.8em;
+  border-bottom: 0.12em dashed #f0d3bd;
+}
+
+.badge-pic {
+  width: 6.5em;
+  height: 6.5em;
+}
+
+.earned-label {
+  margin: 0;
+  font-size: 1.1em;
+  color: #9a7558;
+}
+
+.badge-name {
+  margin: 0;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 2em;
+  color: #e58aa3;
+}
+
+.opp-kind {
+  display: inline-block;
+  margin: 0;
+  padding: 0.15em 0.8em;
+  background: #e8f3e4;
+  border-radius: 999px;
+  font-size: 1em;
+  color: #4f8a47;
+}
+
+.opportunity h2 {
+  margin: 0.3em 0 0.2em;
+  font-family: "Fredoka", sans-serif;
+  font-size: 2em;
+  color: #e58aa3;
+}
+
+.opp-name {
+  margin: 0;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.5em;
+}
+
+.opp-text {
+  margin: 0.3em 0 0.6em;
+  font-size: 1.2em;
+  line-height: 1.4;
+}
+
+.opp-note {
+  margin: 0 0 0.9em;
+  font-size: 1em;
+  color: #9a7558;
+}
+
+.opp-buttons {
+  display: flex;
+  gap: 0.8em;
+}
+
+.opp-link,
+.opp-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.35em 1.2em;
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 1.2em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.opp-link {
+  background: #e58aa3;
+  color: #ffffff;
+}
+
+.opp-close {
+  background: #ffffff;
+  border: 0.12em solid #e7c9a3;
+  color: #6b4f3a;
+}
+
+.opp-link:focus-visible,
+.opp-close:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
 }
 
 /* anything marked hidden stays hidden, even if a style above shows it */

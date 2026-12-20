@@ -47,8 +47,16 @@ const story = {
       hint: 'Use print() with the words in quotes: print("...")',
 
       // what you win
-      badge: { icon: "🥐", name: "First Words" },
+      badge: { image: "images/badge-1-bakery.png", name: "First Words" },
       thanks: "My sign looks perfect! Thank you, {name}! Nia at the flower shop needs you next.",
+
+      // a real program kids can join, shown when the workshop is done
+      opportunity: {
+        kind: "Free club",
+        name: "Girls Who Code Clubs",
+        text: "Free coding clubs for girls in grades 3 to 12. They meet after school, on weekends or in the summer.",
+        link: "https://girlswhocode.com/programs/clubs-program"
+      },
 
       // the workshop: small lessons, each with a task that gets checked when you press Run.
       // each check can use:
