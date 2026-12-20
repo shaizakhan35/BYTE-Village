@@ -1,0 +1,299 @@
+// The workshop: a few small lessons. Each one has a task, and Run checks your code with real Python.
+
+const playerName = localStorage.getItem("playerName") || "friend";
+const levelNumber = Number(localStorage.getItem("currentLevel")) || 0;
+const level = story.levels[levelNumber];
+const steps = level.workshop;
+
+const editor = document.getElementById("editor");
+const runButton = document.querySelector(".on-button");
+const output = document.querySelector(".output");
+const rosaSays = document.querySelector(".rosa-says");
+const example = document.getElementById("example");
+const nextStepButton = document.getElementById("next-step");
+
+// which lesson you're on, saved so you can come back to it later
+const stepKey = "workshopStep-" + levelNumber;
+let current = Number(localStorage.getItem(stepKey)) || 0;
+
+// swaps {name} for the player's nickname
+function fill(text) {
+  return text.replaceAll("{name}", playerName);
+}
+
+// ---------- showing a lesson on the card ----------
+
+function showStep() {
+  const step = steps[current];
+
+  document.getElementById("lesson-title").textContent = step.title;
+  document.getElementById("lesson-text").textContent = step.lesson;
+  example.textContent = step.example;
+  document.getElementById("task").textContent = step.task;
+
+  // one dot per lesson: green for done, empty for not yet
+  const dots = document.getElementById("steps");
+  dots.innerHTML = "";
+  steps.forEach((s, index) => {
+    const dot = document.createElement("span");
+    dot.className = index < current ? "step-dot done" : "step-dot";
+    dots.appendChild(dot);
+  });
+  const count = document.createElement("span");
+  count.className = "step-text";
+  count.textContent = (current + 1) + " of " + steps.length;
+  dots.appendChild(count);
+
+  // start each lesson with a clean board and sign
+  editor.value = "";
+  output.textContent = "";
+  output.classList.remove("has-error");
+  nextStepButton.hidden = true;
+  rosaSays.textContent = "Write some code on the board, then press Run!";
+}
+
+// ---------- loading Python ----------
+
+// Python takes a few seconds to load the first time, so Run waits until it's ready
+let python = null;
+runButton.disabled = true;
+
+showStep();
+output.textContent = "Warming up the oven...";
+
+loadPyodide().then((loaded) => {
+  python = loaded;
+  runButton.disabled = false;
+  output.textContent = "";
+});
+
+// ---------- running and checking the code ----------
+
+async function runCode() {
+  const printed = [];   // every line the code prints ends up in here
+
+  // whenever Python prints something, catch it instead of sending it to the console
+  python.setStdout({ batched: (text) => printed.push(text) });
+
+  try {
+    await python.runPythonAsync(editor.value);
+  } catch (error) {
+    // the code had a mistake: say where it is and how to fix it, on the sign and from Rosa
+    const problem = friendlyError(error.message, editor.value);
+    const where = problem.lineNumber ? "Oops! Look at line " + problem.lineNumber + "." : "Oops!";
+    output.classList.add("has-error");
+    output.textContent = where + "\n" + problem.hint;
+    rosaSays.textContent = "Almost! " + problem.hint;
+    return;
+  }
+
+  // the code ran, so show what it printed
+  output.classList.remove("has-error");
+  output.textContent = printed.join("\n");
+  output.classList.toggle("small", printed.length > 1);   // smaller letters when there's more than one line
+
+  // now check it against this lesson's task
+  const notYet = checkTask(steps[current], editor.value, printed);
+
+  if (notYet) {
+    rosaSays.textContent = notYet;
+  } else {
+    rosaSays.textContent = fill(steps[current].praise);
+    finishStep();
+  }
+}
+
+// Checks the code against the task. Gives back what Rosa should say if it's not right yet, or null if it is.
+function checkTask(step, code, printed) {
+  const check = step.check;
+  const shown = printed.join("\n").trim();
+  const lines = shown === "" ? [] : shown.split("\n");
+  const printCount = (code.match(/print\s*\(/g) || []).length;
+
+  // nothing on the sign at all
+  if (shown === "") {
+    return "My sign is still empty! Use print() to put something on it.";
+  }
+
+  // they ran the example without changing it
+  if (code.trim() === step.example.trim()) {
+    return "That's my example! Now change it to do your task.";
+  }
+
+  // common mistakes for this lesson, each with its own tip
+  for (const mistake of step.mistakes || []) {
+    const outputMatches = mistake.output === undefined || shown === mistake.output;
+    const codeMatches = mistake.codeHas === undefined || code.includes(mistake.codeHas);
+    const codeMissing = mistake.codeLacks === undefined || !code.includes(mistake.codeLacks);
+    if (outputMatches && codeMatches && codeMissing) {
+      return mistake.say;
+    }
+  }
+
+  // things the code has to use, and a tip for each one
+  const tips = {
+    "print(": "Use print() to put words on my sign.",
+    "\\n": "Put \\n inside the quotes where the new line should start.",
+    "+": "Use a + to join them together.",
+    ",": "Use a comma between the words and the number."
+  };
+  for (const piece of check.codeHas || []) {
+    if (!code.includes(piece)) {
+      return "Almost! " + (tips[piece] || "Try using " + piece + " in your code.");
+    }
+  }
+
+  // a line that starts with a space, like the one after "\n Tart"
+  const allRows = printed.join("\n").split("\n");
+  const spacedRow = allRows.findIndex((row) => row.startsWith(" "));
+  if (spacedRow !== -1) {
+    return "So close! Line " + (spacedRow + 1) + " starts with an extra space. Start the words straight away.";
+  }
+
+  if (check.prints !== undefined && printCount !== check.prints) {
+    return "It looks right, but use exactly " + check.prints + " print() for this one.";
+  }
+
+  if (check.minLines !== undefined && lines.length < check.minLines) {
+    return "I only see " + lines.length + " line on my sign. I need " + check.minLines + "!";
+  }
+
+  if (check.output !== undefined && shown !== check.output) {
+    return compareOutput(check.output, shown);
+  }
+
+  return null;
+}
+
+// Explains exactly how the sign is different from what the shopkeeper wanted
+function compareOutput(wanted, shown) {
+  if (shown.toLowerCase() === wanted.toLowerCase()) {
+    return "So close! Check your capital letters.";
+  }
+
+  // a line that's right except for spaces at the start (like a space after \n)
+  const wantedRows = wanted.split("\n");
+  const shownRows = shown.split("\n");
+  for (let i = 0; i < Math.min(wantedRows.length, shownRows.length); i++) {
+    if (shownRows[i] !== wantedRows[i] && shownRows[i].trim() === wantedRows[i]) {
+      return "So close! Line " + (i + 1) + " has an extra space at the start. After \\n, start the words straight away.";
+    }
+  }
+  if (shown.replace(/\s/g, "") === wanted.replace(/\s/g, "")) {
+    return "So close! Check the spaces between your words.";
+  }
+
+  const wantedLines = wanted.split("\n");
+  const shownLines = shown.split("\n");
+
+  if (shownLines.length < wantedLines.length) {
+    return "My sign needs " + wantedLines.length + " lines, but I only see " + shownLines.length + ".";
+  }
+  if (shownLines.length > wantedLines.length) {
+    return "Too many lines! My sign only needs " + wantedLines.length + ".";
+  }
+
+  // find the first line that's different
+  for (let i = 0; i < wantedLines.length; i++) {
+    if (shownLines[i].trim() !== wantedLines[i]) {
+      const which = wantedLines.length > 1 ? "Line " + (i + 1) + " should say: " : "My sign should say: ";
+      return "Not quite. " + which + wantedLines[i];
+    }
+  }
+  return "Not quite. My sign should say:\n" + wanted;
+}
+
+// Task done: fill in the dot, and show the button to keep going
+function finishStep() {
+  document.querySelectorAll(".step-dot")[current].classList.add("done");
+
+  const isLastStep = current === steps.length - 1;
+  if (isLastStep) {
+    // the whole workshop is done: unlock the next place on the map
+    const levelsDone = Number(localStorage.getItem("levelsDone")) || 0;
+    localStorage.setItem("levelsDone", Math.max(levelsDone, levelNumber + 1));
+    localStorage.removeItem(stepKey);
+    nextStepButton.textContent = "Back to the village";
+  } else {
+    nextStepButton.textContent = "Next step";
+  }
+
+  nextStepButton.hidden = false;
+  nextStepButton.focus();
+}
+
+nextStepButton.addEventListener("click", () => {
+  if (current < steps.length - 1) {
+    current++;
+    localStorage.setItem(stepKey, current);
+    showStep();
+    editor.focus();
+  } else {
+    window.location.href = "village.html";
+  }
+});
+
+// Turns Python's error message into a short, kind hint, plus the line the mistake is on
+function friendlyError(message, code) {
+  // Python says where the mistake is, like: File "<exec>", line 2
+  const lineMatches = [...message.matchAll(/File "<exec>", line (\d+)/g)];
+  const lineNumber = lineMatches.length > 0 ? lineMatches[lineMatches.length - 1][1] : null;
+
+  let hint = "Something's not quite right. Check your code and try again.";
+
+  // the word Python didn't know, like 'Hi' or 'Print'
+  const unknown = message.match(/name '(.+?)' is not defined/);
+
+  if (unknown && unknown[1].toLowerCase() === "print") {
+    hint = "print is all small letters: print, not " + unknown[1] + ".";
+  } else if (message.includes("Did you mean: 'print'")) {
+    hint = "Check the spelling. Did you mean print?";
+  } else if (unknown) {
+    hint = "Python doesn't know " + unknown[1] + ". If those are words to show, put them in quotes: \"" + unknown[1] + "\".";
+  } else if (/invalid character '[“”‘’]'/.test(message)) {
+    hint = "Those are curly quotes. Use the straight \" key on your keyboard.";
+  } else if (message.includes("Perhaps you forgot a comma")) {
+    hint = "Something's missing between your words. Words go inside quotes, and a comma goes between words and numbers.";
+  } else if (message.includes("not subscriptable")) {
+    hint = "print uses round brackets ( ), not square ones [ ].";
+  } else if (message.includes("unmatched ')'")) {
+    hint = "There's an extra ) in your code. Take one away.";
+  } else if (message.includes("can only concatenate str") || message.includes("for +: 'int' and 'str'")) {
+    hint = "You can't + words and numbers. Use a comma instead, or put the number in quotes too.";
+  } else if (message.includes("unsupported operand")) {
+    hint = "Words can only be joined with +.";
+  } else if (message.includes("was never closed")) {
+    hint = "You opened a bracket ( but never closed it. Add a ) at the end.";
+  } else if (message.includes("unterminated string")) {
+    hint = "Your words need a closing quote \" at the end.";
+  } else if (message.includes("Missing parentheses")) {
+    hint = "print needs brackets around the words, like print(\"Hi\").";
+  } else if (message.includes("IndentationError")) {
+    hint = "There's an extra space at the start of a line. Move it all the way to the left.";
+  } else if (/\)\s*print/.test(code)) {
+    hint = "Each print() needs its own line. Press Enter before the next print.";
+  } else if (message.includes("SyntaxError")) {
+    hint = "Something's missing. Check your quotes \" \" and brackets ( ).";
+  }
+
+  return { lineNumber, hint };
+}
+
+runButton.addEventListener("click", runCode);
+
+// Ctrl + Enter runs the code too, so keyboard users don't have to leave the chalkboard
+editor.addEventListener("keydown", (event) => {
+  if (event.ctrlKey && event.key === "Enter" && python) {
+    runCode();
+  }
+});
+
+// "Try it" copies the example onto the chalkboard
+document.querySelector(".try-it").addEventListener("click", () => {
+  editor.value = example.textContent;
+  editor.focus();
+});
+
+document.querySelector(".back-to-map").addEventListener("click", () => {
+  window.location.href = "village.html";
+});

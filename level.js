@@ -67,8 +67,8 @@ nextButton.addEventListener("click", () => {
     current++;
     showStep();
   } else {
-    // the quick check comes here in the next step
-    window.location.href = "village.html";
+    // after Rosa's story, go learn in the workshop
+    window.location.href = "workshop.html";
   }
 });
 

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop - Byte Village</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="workshop-page">
+  <button type="button" class="back-to-map">Back to map</button>
+
+  <main class="workshop-scene">
+    <!-- the bakery picture: recipe card, chalkboard, green button, sign and Rosa -->
+    <img class="scene-bg" src="images/workshop-bakery.png" alt="">
+
+    <!-- on the recipe card: the lesson (filled in from story.js) -->
+    <section class="on-card" aria-labelledby="lesson-title">
+      <h1 id="lesson-title"></h1>
+      <p id="lesson-text"></p>
+      <pre id="example" class="example"></pre>
+      <button type="button" class="try-it">Try it</button>
+      <div class="your-turn">
+        <strong>Your turn</strong>
+        <span id="task" class="task-text"></span>
+      </div>
+      <button type="button" id="next-step" class="next-step" hidden>Next step</button>
+      <div id="steps" class="steps"></div>
+    </section>
+
+    <!-- on the chalkboard: where you type -->
+    <div class="on-board">
+      <label for="editor" class="chalk-label">Your code</label>
+      <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off"></textarea>
+    </div>
+
+    <!-- on the big green button -->
+    <button type="button" class="on-button">Run</button>
+
+    <!-- on the wooden sign: what your code printed -->
+    <div class="on-sign">
+      <p class="sign-label">Rosa's menu</p>
+      <pre class="output" aria-live="polite"></pre>
+    </div>
+
+    <!-- Rosa talks to the player here -->
+    <p class="rosa-says" aria-live="polite">Write some code on the board, then press Run!</p>
+  </main>
+
+  <!-- the lessons, real Python in the browser (Pyodide), then the code that runs the workshop -->
+  <script src="story.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="workshop.js"></script>
+</body>
+</html>

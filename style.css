@@ -1,10 +1,13 @@
+/* Fredoka for titles, Nunito for everything else */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700&display=swap");
+
 /* ---------- every page ---------- */
 
 body {
   margin: 0;
   padding: 24px;
   background: #fdf6ec;
-  font-family: "Trebuchet MS", system-ui, sans-serif;
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
   color: #4a3728;
   text-align: center;
 }
@@ -335,4 +338,342 @@ h1 {
   .place.next-up::after {
     animation: none;
   }
+}
+
+/* ---------- workshop: the lesson, code and output sit on the bakery picture ---------- */
+
+.workshop-page {
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #f3c9a8;
+}
+
+/* the bakery picture covers the window (like the character page).
+   --w is the picture's width on screen, so all text grows and shrinks with it */
+.workshop-scene {
+  --w: max(100vw, calc(100vh * 1672 / 941));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--w);
+  font-size: calc(var(--w) * 0.0125);
+  aspect-ratio: 1672 / 941;
+}
+
+/* each part sits on top of something drawn in the picture.
+   left / top / width / height are percentages, measured from workshop-bakery.png */
+.on-card,
+.on-board,
+.on-button,
+.on-sign {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/* ----- the recipe card: the lesson ----- */
+
+.on-card {
+  left: 8.5%;
+  top: 13.6%;
+  width: 28.3%;
+  height: 73.5%;
+  padding: 3em 2em 1.6em;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font-family: "Nunito", "Fredoka", sans-serif;
+  font-weight: 600;
+  color: #4b3527;
+}
+
+.on-card h1 {
+  margin: 0 0 0.3em;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 2.2em;
+  line-height: 1.1;
+  /* soft pink letters, like the logo */
+  color: #f48fb1;
+  text-shadow: 0 0.09em 0 #e9cdb0;
+  transform: rotate(-2deg);
+  transform-origin: left;
+}
+
+.on-card p {
+  margin: 0 0 0.8em;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+/* the example code, on a lighter patch of the card */
+.on-card .example {
+  margin: 0.1em 0 0.6em;
+  padding: 0.5em 0.8em;
+  background: rgba(255, 255, 255, 0.5);
+  border-left: 0.2em solid #e8a0b4;
+  border-radius: 0 0.5em 0.5em 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 700;
+  font-size: 1.2em;
+  color: #4b3527;
+}
+
+/* "Try it" copies the example onto the chalkboard */
+.try-it {
+  align-self: flex-start;
+  padding: 0.25em 1em;
+  background: #e58aa3;
+  border: none;
+  border-radius: 999px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* the task, at the bottom of the card */
+.your-turn {
+  margin-top: auto;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+.your-turn strong {
+  display: block;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  color: #e58aa3;
+}
+
+/* the task keeps its line breaks (the final sign task lists 3 lines) */
+.task-text {
+  white-space: pre-line;
+}
+
+/* "Next step" shows up on the card once the task is done */
+.next-step {
+  align-self: flex-start;
+  margin-top: 0.6em;
+  padding: 0.3em 1.2em;
+  background: #8cc084;
+  border: none;
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 1.2em;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0.15em 0 #6aa564;
+}
+
+/* little circles for each step, filled in when done */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.8em;
+}
+
+.step-dot {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 0.12em solid #d9c1a0;
+}
+
+.step-dot.done {
+  background: #9ccc8c;
+  border-color: #9ccc8c;
+}
+
+.step-text {
+  margin-left: 0.4em;
+  font-size: 1.2em;
+  color: #b08f6e;
+}
+
+/* ----- the chalkboard: where you type ----- */
+
+.on-board {
+  left: 42.5%;
+  top: 19%;
+  width: 42%;
+  height: 31%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chalk-label {
+  margin: 0 0 0.2em;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #f3f0d8;
+  opacity: 0.55;
+  text-align: left;
+}
+
+.editor {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
+  border: none;
+  resize: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.7em;
+  line-height: 1.35;
+  color: #f4f1e1;
+  caret-color: #ffe9a8;
+}
+
+.editor:focus-visible {
+  outline: 3px dashed rgba(255, 255, 255, 0.45);
+  outline-offset: 0.3em;
+  border-radius: 0.3em;
+}
+
+/* ----- the big green button ----- */
+
+.on-button {
+  left: 39.6%;
+  top: 51.5%;
+  width: 8.2%;
+  height: 10%;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.7em;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #4f9a4a;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.on-button:hover {
+  transform: scale(1.06);
+}
+
+.on-button:active {
+  transform: scale(0.94);
+}
+
+/* ----- the wooden sign: the output, burned into the wood ----- */
+
+.on-sign {
+  left: 42.5%;
+  top: 72%;
+  width: 37.5%;
+  height: 14%;
+  padding: 0.2em 1.4em 0.4em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sign-label {
+  margin: 0;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #b07f50;
+}
+
+.on-sign .output {
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 1.5em;
+  line-height: 1.15;
+  color: #6e4523;
+  text-shadow: 0 0.04em 0 rgba(255, 235, 200, 0.8), 0 -0.03em 0 rgba(90, 50, 20, 0.35);
+}
+
+/* smaller letters on the sign when the code prints more than one line */
+.on-sign .output.small {
+  font-size: 1.15em;
+  line-height: 1.1;
+}
+
+/* when the code has a mistake, the sign shows the hint in smaller, reddish letters */
+.on-sign .output.has-error {
+  font-family: "Nunito", sans-serif;
+  font-size: 1.1em;
+  line-height: 1.3;
+  color: #b5452f;
+  text-shadow: none;
+}
+
+/* ----- Rosa's speech bubble ----- */
+
+.rosa-says {
+  position: absolute;
+  right: 1.5%;
+  top: 22%;
+  width: 15%;
+  margin: 0;
+  padding: 0.6em 0.9em;
+  background: #ffffff;
+  border: 0.12em solid #f0d3bd;
+  border-radius: 1em 1em 1em 0.3em;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.2em;
+  line-height: 1.3;
+  color: #4b3527;
+  text-align: left;
+}
+
+/* little tail pointing down at Rosa */
+.rosa-says::after {
+  content: "";
+  position: absolute;
+  bottom: -0.9em;
+  left: 45%;
+  border: 0.6em solid transparent;
+  border-top: 0.9em solid #ffffff;
+  border-bottom: 0;
+}
+
+/* back to the map: stuck to the window corner, so it's never cut off */
+.back-to-map {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 2;
+  padding: 6px 16px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: #6b4f3a;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #e7c9a3;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* clear rings for keyboard users */
+.try-it:focus-visible,
+.next-step:focus-visible,
+.back-to-map:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.on-button:focus-visible {
+  outline: 4px solid #7c3aed;
+  outline-offset: 4px;
+}
+
+/* anything marked hidden stays hidden, even if a style above shows it */
+[hidden] {
+  display: none !important;
 }
