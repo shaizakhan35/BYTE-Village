@@ -29,7 +29,7 @@ places.forEach((place, index) => {
 
   if (isOpen) {
     button.setAttribute("aria-label", place.name);
-        button.addEventListener("click", () => {
+    button.addEventListener("click", () => {
       localStorage.setItem("currentLevel", index);   // tells the level page which place you clicked
       window.location.href = "level.html";
     });
@@ -39,7 +39,7 @@ places.forEach((place, index) => {
       button.classList.add("next-up");
       button.setAttribute("aria-label", place.name + ", play here next");
     }
-   } else {
+  } else {
     // still focusable, so screen reader users hear that it exists but is locked
     button.classList.add("locked");
     button.setAttribute("aria-label", place.name + ", locked");
@@ -48,3 +48,15 @@ places.forEach((place, index) => {
 
   map.appendChild(button);
 });
+
+// ---------- My badges button ----------
+
+// a button in the corner that shows how many badges you have, and opens your badge page
+const badgesButton = document.createElement("button");
+badgesButton.type = "button";
+badgesButton.className = "badges-button";
+badgesButton.textContent = "My badges " + Math.min(levelsDone, places.length) + "/" + places.length;
+badgesButton.addEventListener("click", () => {
+  window.location.href = "badges.html";
+});
+document.body.appendChild(badgesButton);

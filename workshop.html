@@ -10,8 +10,8 @@
   <button type="button" class="back-to-map">Back to map</button>
 
   <main class="workshop-scene">
-    <!-- the bakery picture: recipe card, chalkboard, green button, sign and Rosa -->
-    <img class="scene-bg" src="images/workshop-bakery.png" alt="">
+    <!-- the shop picture: recipe card, chalkboard, green button, sign and the shopkeeper (set from story.js) -->
+    <img class="scene-bg" src="" alt="">
 
     <!-- on the recipe card: the lesson (filled in from story.js) -->
     <section class="on-card" aria-labelledby="lesson-title">
@@ -30,7 +30,8 @@
     <!-- on the chalkboard: where you type -->
     <div class="on-board">
       <label for="editor" class="chalk-label">Your code</label>
-      <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off"></textarea>
+      <p id="board-help" class="visually-hidden">Tab adds 4 spaces. Press Escape, then Tab, to leave the board. Ctrl and Enter runs your code.</p>
+      <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" aria-describedby="board-help"></textarea>
     </div>
 
     <!-- on the big green button -->
@@ -38,7 +39,7 @@
 
     <!-- on the wooden sign: what your code printed -->
     <div class="on-sign">
-      <p class="sign-label">Rosa's menu</p>
+      <p class="sign-label"></p>
       <pre class="output" aria-live="polite"></pre>
     </div>
 
@@ -62,7 +63,7 @@
       </div>
     </section>
 
-    <!-- Rosa talks to the player here -->
+    <!-- the shopkeeper talks to the player here -->
     <p class="rosa-says" aria-live="polite">Write some code on the board, then press Run!</p>
   </main>
 

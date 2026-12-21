@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My badges - Byte Village</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="badges-page">
+  <main class="badges-book">
+    <button id="back" type="button" class="soft-button">Back to the village</button>
+    <h1>My badges</h1>
+    <p id="count" class="badge-count"></p>
+
+    <!-- one row per shop, filled in from story.js -->
+    <ul id="badge-list" class="badge-list"></ul>
+  </main>
+
+  <script src="story.js"></script>
+  <script>
+    // My badges: every badge in the game, where you earned it, and the real program from that shop.
+
+    const levelsDone = Number(localStorage.getItem("levelsDone")) || 0;
+    const total = story.levels.length;
+
+    document.getElementById("count").textContent =
+      "You've earned " + Math.min(levelsDone, total) + " of " + total + " badges.";
+
+    const list = document.getElementById("badge-list");
+
+    story.levels.forEach((level, index) => {
+      const earned = index < levelsDone;
+
+      const row = document.createElement("li");
+      row.className = earned ? "badge-entry" : "badge-entry not-yet";
+
+      const pic = document.createElement("img");
+      pic.className = "badge-entry-pic";
+      pic.alt = "";
+      pic.src = level.badge.image;
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("h2");
+      title.textContent = level.badge.name;
+
+      const where = document.createElement("p");
+      where.className = "badge-where";
+      where.textContent = level.place + " with " + level.keeper + (earned ? "" : " (not earned yet)");
+
+      info.appendChild(title);
+      info.appendChild(where);
+
+      // the real program shows once you've earned the badge
+      if (earned && level.opportunity) {
+        const opp = document.createElement("p");
+        opp.className = "badge-opp";
+        opp.textContent = level.opportunity.kind + ": " + level.opportunity.name + ". ";
+
+        const link = document.createElement("a");
+        link.href = level.opportunity.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Visit";
+        link.setAttribute("aria-label", "Visit " + level.opportunity.name + " (opens in a new tab)");
+        opp.appendChild(link);
+
+        info.appendChild(opp);
+      }
+
+      row.appendChild(pic);
+      row.appendChild(info);
+      list.appendChild(row);
+    });
+
+    document.getElementById("back").addEventListener("click", () => {
+      window.location.href = "village.html";
+    });
+  </script>
+</body>
+</html>

@@ -793,6 +793,219 @@ h1 {
   outline-offset: 2px;
 }
 
+/* ---------- the festival page at the very end ---------- */
+
+.finale-page {
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(#fde4ec, #fff4e6);
+}
+
+/* the festival picture covers the whole window */
+.festival-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the fireworks sit over the picture but under the card, and never block clicks */
+.fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.finale-scene {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 3vh;
+  box-sizing: border-box;
+}
+
+/* the white card sits in the sky at the top, so the girls in the picture stay in view */
+.finale-card {
+  position: relative;   /* keeps the card on top of the picture */
+  z-index: 1;
+  width: min(860px, 92vw);
+  padding: 12px 24px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #f3d9e4;
+  border-radius: 28px;
+  box-shadow: 0 8px 20px rgba(194, 24, 91, 0.15);
+}
+
+.finale-card h1 {
+  margin: 0 0 6px;
+  font-size: clamp(28px, 3.2vw, 44px);
+  color: #e58aa3;
+}
+
+.finale-line {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 1.6vw, 24px);
+  line-height: 1.4;
+}
+
+.badge-heading {
+  margin: 0 0 8px;
+  font-size: clamp(16px, 1.4vw, 20px);
+  color: #9a7558;
+}
+
+/* all 7 badges in one row */
+.badge-row {
+  display: flex;
+  justify-content: center;
+  gap: 1.2vw;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 8.5%;
+  font-size: clamp(11px, 1vw, 15px);
+  color: #6b4f3a;
+}
+
+.badge-item img {
+  width: 100%;
+}
+
+/* badges you haven't earned yet are faded */
+.badge-item.not-yet {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.finale-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.finale-buttons button:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+/* ---------- my badges page ---------- */
+
+.badges-page {
+  background: linear-gradient(#fde4ec, #fff4e6);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.badges-book {
+  position: relative;
+  width: min(820px, 94vw);
+  margin: 0 auto;
+}
+
+.badges-book #back {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.badges-book h1 {
+  margin: 4px 0 4px;
+  color: #e58aa3;
+}
+
+.badge-count {
+  margin: 0 0 18px;
+  font-size: 18px;
+  color: #9a7558;
+}
+
+.badge-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+/* one white row per badge */
+.badge-entry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid #f3d9e4;
+  border-radius: 22px;
+}
+
+.badge-entry-pic {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.badge-entry h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #e58aa3;
+}
+
+.badge-where,
+.badge-opp {
+  margin: 2px 0 0;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  color: #6b4f3a;
+}
+
+.badge-opp a {
+  color: #c2185b;
+  font-weight: 700;
+}
+
+/* badges you haven't earned yet are faded */
+.badge-entry.not-yet {
+  opacity: 0.45;
+}
+
+.badge-entry.not-yet .badge-entry-pic {
+  filter: grayscale(1);
+}
+
+/* the "My badges" button on the map, in the top corner */
+.badges-button {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  z-index: 2;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: bold;
+  color: #ffffff;
+  background: #c2185b;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.badges-page .soft-button:focus-visible,
+.badges-button:focus-visible,
+.badge-opp a:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+}
+
 /* anything marked hidden stays hidden, even if a style above shows it */
 [hidden] {
   display: none !important;

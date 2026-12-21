@@ -5,6 +5,16 @@ const levelNumber = Number(localStorage.getItem("currentLevel")) || 0;
 const level = story.levels[levelNumber];
 const steps = level.workshop;
 
+// each place has its own workshop picture and sign.
+// if a shop's picture isn't made yet, use the bakery one for now
+const sceneImage = document.querySelector(".scene-bg");
+sceneImage.addEventListener("error", () => {
+  sceneImage.src = "images/workshop-bakery.png";
+}, { once: true });
+sceneImage.src = level.workshopImage;
+document.querySelector(".sign-label").textContent = level.signLabel;
+document.title = level.place + " workshop - Byte Village";
+
 const editor = document.getElementById("editor");
 const runButton = document.querySelector(".on-button");
 const output = document.querySelector(".output");
@@ -75,8 +85,11 @@ async function runCode() {
   // whenever Python prints something, catch it instead of sending it to the console
   python.setStdout({ batched: (text) => printed.push(text) });
 
+  // a fresh, empty start every time, so variables from an earlier Run don't stick around
+  const fresh = python.globals.get("dict")();
+
   try {
-    await python.runPythonAsync(editor.value);
+    await python.runPythonAsync(editor.value, { globals: fresh });
   } catch (error) {
     // the code had a mistake: say where it is and how to fix it, on the sign and from Rosa
     const problem = friendlyError(error.message, editor.value);
@@ -112,6 +125,10 @@ function checkTask(step, code, printed) {
 
   // nothing on the sign at all
   if (shown === "") {
+    // they made a function but never used it
+    if (code.includes("def ")) {
+      return "You made the function, but didn't use it yet! Write its name with ( ) at the end, with no spaces before it.";
+    }
     return "My sign is still empty! Use print() to put something on it.";
   }
 
@@ -135,7 +152,26 @@ function checkTask(step, code, printed) {
     "print(": "Use print() to put words on my sign.",
     "\\n": "Put \\n inside the quotes where the new line should start.",
     "+": "Use a + to join them together.",
-    ",": "Use a comma between the words and the number."
+    ",": "Use a comma between the words and the number.",
+    "-": "Use a - to take away.",
+    "*": "Use * to multiply.",
+    "//": "Use // to share things out evenly.",
+    "%": "Use % to find what's left over.",
+    "(": "Put brackets ( ) around the part Python should do first.",
+    "==": "Use == to check if two things are the same.",
+    ">": "Use > to check if something is bigger.",
+    ">=": "Use >= for \"bigger than or the same as\".",
+    "if": "Use if to let your code make a choice.",
+    "else": "Add else: for when the if isn't true.",
+    "elif": "Use elif to check another choice.",
+    "[": "Make a list with square brackets [ ].",
+    "[0]": "The first thing in a list is at [0].",
+    "len(": "Use len() to count what's in a list.",
+    ".append(": "Use .append() to add to the end of a list.",
+    "for": "Use a for loop so Python repeats it for you.",
+    "range(": "Use range() to say how many times to repeat.",
+    " in ": "Use for ... in ... to go through the list.",
+    "return": "Use return to give the answer back from the function."
   };
   for (const piece of check.codeHas || []) {
     if (!code.includes(piece)) {
@@ -232,11 +268,11 @@ nextStepButton.addEventListener("click", () => {
     showStep();
     editor.focus();
   } else {
-    window.location.href = "village.html";
+    leaveWorkshop();
   }
 });
 
-// ---------- the badge and a real opportunity, shown at the end ----------
+// ---------- a real opportunity, shown at the end ----------
 
 // shows the badge you earned and a real program you could join, if this level has one in story.js
 function showOpportunity() {
@@ -247,8 +283,12 @@ function showOpportunity() {
 
   const card = document.querySelector(".opportunity");
 
-  // the badge for finishing this level
-  card.querySelector(".badge-pic").src = level.badge.image;
+  // the badge for finishing this level (hidden if its picture isn't made yet)
+  const badgePic = card.querySelector(".badge-pic");
+  badgePic.addEventListener("error", () => {
+    badgePic.hidden = true;
+  });
+  badgePic.src = level.badge.image;
   card.querySelector(".badge-name").textContent = level.badge.name;
 
   card.querySelector(".opp-kind").textContent = opportunity.kind;
@@ -260,13 +300,20 @@ function showOpportunity() {
   link.textContent = "Visit " + opportunity.name;
   link.setAttribute("aria-label", "Visit " + opportunity.name + " (opens in a new tab)");
 
+  // the shopkeeper's bubble would sit on top of the card, so tuck it away
+  rosaSays.hidden = true;
+
   card.hidden = false;
   link.focus();
 }
 
-document.querySelector(".opp-close").addEventListener("click", () => {
-  window.location.href = "village.html";
-});
+// after the very last level, go to the festival instead of the map
+function leaveWorkshop() {
+  const isLastLevel = levelNumber === story.levels.length - 1;
+  window.location.href = isLastLevel ? "finale.html" : "village.html";
+}
+
+document.querySelector(".opp-close").addEventListener("click", leaveWorkshop);
 
 // Turns Python's error message into a short, kind hint, plus the line the mistake is on
 function friendlyError(message, code) {
@@ -283,8 +330,27 @@ function friendlyError(message, code) {
     hint = "print is all small letters: print, not " + unknown[1] + ".";
   } else if (message.includes("Did you mean: 'print'")) {
     hint = "Check the spelling. Did you mean print?";
+  } else if (unknown && levelNumber > 0) {
+    // from the flower shop on, kids know variables, so it could be either
+    hint = "Python doesn't know " + unknown[1] + ". If it's words, put them in quotes. If it's a variable, put something in it first with =.";
   } else if (unknown) {
     hint = "Python doesn't know " + unknown[1] + ". If those are words to show, put them in quotes: \"" + unknown[1] + "\".";
+  } else if (message.includes("division by zero")) {
+    hint = "You can't share things between 0! Check the number after / or //.";
+  } else if (message.includes("index out of range")) {
+    hint = "That spot in the list is empty! A list with 3 things uses spots 0, 1 and 2.";
+  } else if (message.includes("has no attribute")) {
+    hint = "Lists use .append() to add something, like shelf.append(\"Cats\").";
+  } else if (message.includes("expected an indented block")) {
+    hint = "The line after a : needs 4 spaces at the start. Click there and press Tab.";
+  } else if (message.includes("unexpected indent") || message.includes("unindent does not match")) {
+    hint = "The spaces at the start of a line don't line up. Lines only move right after a line ending in :";
+  } else if (message.includes("expected ':'")) {
+    hint = "Lines that start with if, else, for or def need a colon : at the end.";
+  } else if (/meant ['"]==['"]/i.test(message)) {
+    hint = "To check if two things are the same, use two equals signs: ==";
+  } else if (/\d\s*x\s*\d/.test(code)) {
+    hint = "Python uses * for times, not x. Like 6 * 4.";
   } else if (/invalid character '[“”‘’]'/.test(message)) {
     hint = "Those are curly quotes. Use the straight \" key on your keyboard.";
   } else if (message.includes("Perhaps you forgot a comma")) {
@@ -316,10 +382,22 @@ function friendlyError(message, code) {
 
 runButton.addEventListener("click", runCode);
 
-// Ctrl + Enter runs the code too, so keyboard users don't have to leave the chalkboard
+// Ctrl + Enter runs the code too, so keyboard users don't have to leave the chalkboard.
+// Tab adds 4 spaces 
+// To leave the board with the keyboard, press Escape first, then Tab.
+let leavingBoard = false;
+
 editor.addEventListener("keydown", (event) => {
   if (event.ctrlKey && event.key === "Enter" && python) {
     runCode();
+  } else if (event.key === "Escape") {
+    leavingBoard = true;
+  } else if (event.key === "Tab" && !event.shiftKey && !leavingBoard) {
+    event.preventDefault();
+    const start = editor.selectionStart;
+    editor.setRangeText("    ", start, editor.selectionEnd, "end");
+  } else {
+    leavingBoard = false;
   }
 });
 
